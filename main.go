@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"flag"
 	"fmt"
+	"math/rand"
 	"os"
 	"strings"
 	"time"
@@ -12,6 +13,7 @@ import (
 func main() {
 	csvFilename := flag.String("csv", "problems.csv", "path para arquivo csv no formato 'question, answer'")
 	timeLimit := flag.Int("limit", 30, "tempo limite para o quiz em segundos")
+	shuffleQuiz := flag.Bool("shuffle", true, "escolher se as perguntas do quiz sejam apresentadas de forma aleatória quando rodar o programa")
 	flag.Parse()
 
 	file, err := os.Open(*csvFilename)
@@ -28,10 +30,14 @@ func main() {
 
 	problems := parseLines(lines)
 
+	if *shuffleQuiz {
+		shuffleProblems(problems)
+	}
+
 	timer := time.NewTimer(time.Duration(*timeLimit) * time.Second)
 	correct := 0
 
-	problemLoop:
+problemLoop:
 	for i, p := range problems {
 		fmt.Printf("Problema #%d: %s = ", i+1, p.q)
 
@@ -67,6 +73,12 @@ func parseLines(lines [][]string) []problem {
 	}
 
 	return problems
+}
+
+func shuffleProblems(problems []problem) {
+	rand.Shuffle(len(problems), func(i, j int) {
+		problems[i], problems[j] = problems[j], problems[i]
+	})
 }
 
 type problem struct {
